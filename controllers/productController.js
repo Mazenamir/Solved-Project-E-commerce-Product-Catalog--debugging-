@@ -1,0 +1,52 @@
+const Product = require("../models/Product");
+
+
+//Convert this to ASYNCHRONOUS function Solved
+const createProduct = async (req, res) => {
+  try {
+    
+    const { name, price } = req.body;
+    if (!name || !price) {
+    // Bug: Missing "return" on validation — code would continue executing after sending 400 response
+
+     return res.status(400).json({ msg: "Missing Data" });
+    }
+    const product = await Product.create({ name, price });
+
+    res.status(201).json({ msg: "Product Created", data: product });  }
+     
+    catch (error) {
+    
+      console.error("Error creating product:", error);
+      res.status(500).json({ msg: "Server Error" });
+    }
+    
+  }
+
+
+// const createProduct = (req, res) => {
+//   const { name, price } = req.body;
+
+//   if (!name || !price) {
+//     res.status(400).json({ msg: "Missing Data" });
+//   }
+
+//   Product.create({ name, price }).then((product) => {
+//     res.status(201).json({ msg: "Product Created", data: product });
+//   });
+// };
+
+const getAllProducts = async (req, res) => {
+  try {
+
+    const limit = req.query.limit || 10; // Default limit is 10 products shouldn't be string 
+
+    const products = await Product.find().limit(limit);
+    res.status(200).json({ msg: "Products fetched", data: products });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ msg: "Server Error" });
+  }
+};
+
+module.exports = { createProduct, getAllProducts };
